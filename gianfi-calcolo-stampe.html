@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Costi Stampa DTF</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg: #F3F4F6;
+            --surface: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background-color: #f9fafb;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 1rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            pointer-events: none;
+        }
+
+        .results-panel {
+            background-color: #F8FAFC;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .result-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .result-total .result-label {
+            font-size: 1.125rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .result-total .result-value {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Calcolatore Costi Stampa DTF</h1>
+    </div>
+
+    <div class="content">
+        <!-- Pannello Input -->
+        <div>
+            <div class="section-title">Parametri di Stampa</div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Larghezza Stampa</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="printWidth" value="20" min="0.1" step="0.1">
+                        <span class="input-suffix">cm</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Altezza Stampa</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="printHeight" value="25" min="0.1" step="0.1">
+                        <span class="input-suffix">cm</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Numero di Copie</label>
+                <div class="input-wrapper">
+                    <input type="number" id="printCopies" value="1" min="1" step="1">
+                    <span class="input-suffix">pz</span>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 2rem;">Costi Materiali (Predefiniti)</div>
+            
+            <div class="form-group">
+                <label>Inchiostri CMYKW (Set da 500ml)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="costInk" value="284.95" min="0" step="0.01">
+                    <span class="input-suffix">€</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Polvere DTF (1 kg)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="costPowder" value="58.95" min="0" step="0.01">
+                    <span class="input-suffix">€</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Film DTF (33cm x 100mt)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="costFilm" value="94.95" min="0" step="0.01">
+                    <span class="input-suffix">€</span>
+                </div>
+            </div>
+            
+            <!-- Rese e Consumi Nascosti ma modificabili dagli utenti esperti se sbloccati, per semplicità qui li mostriamo come info addizionali -->
+            <details style="margin-top: 1rem; cursor: pointer; color: var(--text-muted); font-size: 0.875rem;">
+                <summary>Parametri di consumo avanzati</summary>
+                <div style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label>Consumo Inchiostro Medio</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="yieldInk" value="15" min="1" step="1">
+                            <span class="input-suffix">ml / m²</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Consumo Polvere Media</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="yieldPowder" value="20" min="1" step="1">
+                            <span class="input-suffix">g / m²</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Pannello Risultati -->
+        <div>
+            <div class="section-title">Riassunto Costi</div>
+            <div class="results-panel">
+                
+                <div class="result-item">
+                    <span class="result-label">Area singola stampa</span>
+                    <span class="result-value" id="resArea">0.00 cm²</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Area totale (tutte le copie)</span>
+                    <span class="result-value" id="resTotalArea">0.00 m²</span>
+                </div>
+
+                <div style="margin: 1.5rem 0; border-top: 1px solid var(--border);"></div>
+
+                <div class="result-item">
+                    <span class="result-label">Costo Film (Bobina)</span>
+                    <span class="result-value" id="resCostFilm">0.000 €</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Costo Inchiostri</span>
+                    <span class="result-value" id="resCostInk">0.000 €</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Costo Polvere</span>
+                    <span class="result-value" id="resCostPowder">0.000 €</span>
+                </div>
+
+                <div class="result-total">
+                    <div class="result-item" style="border:none; padding-bottom: 0;">
+                        <span class="result-label">Costo per Singola Copia</span>
+                        <span class="result-value" style="color: var(--text-main); font-size: 1.25rem;" id="resCostPerCopy">0.00 €</span>
+                    </div>
+                    <div class="result-item" style="border:none;">
+                        <span class="result-label">Costo Totale Produzione</span>
+                        <span class="result-value" id="resCostTotal">0.00 €</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Seleziona tutti gli input
+    const inputs = document.querySelectorAll('input');
+
+    // Funzione formattazione valuta
+    const formatCurrency = (value, decimals = 3) => {
+        return new Intl.NumberFormat('it-IT', { 
+            style: 'currency', 
+            currency: 'EUR',
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        }).format(value);
+    };
+
+    // Funzione principale di calcolo
+    function calculate() {
+        // Leggi i valori di input (usando parseFloat per gestire i decimali)
+        const width = parseFloat(document.getElementById('printWidth').value) || 0;
+        const height = parseFloat(document.getElementById('printHeight').value) || 0;
+        const copies = parseInt(document.getElementById('printCopies').value) || 0;
+        
+        const costInk = parseFloat(document.getElementById('costInk').value) || 0; // € per 500ml
+        const costPowder = parseFloat(document.getElementById('costPowder').value) || 0; // € per 1000g
+        const costFilm = parseFloat(document.getElementById('costFilm').value) || 0; // € per 33cm x 100m
+        
+        const yieldInk = parseFloat(document.getElementById('yieldInk').value) || 0; // ml per mq
+        const yieldPowder = parseFloat(document.getElementById('yieldPowder').value) || 0; // g per mq
+
+        // Calcolo Area
+        const singleAreaCm2 = width * height;
+        const totalAreaCm2 = singleAreaCm2 * copies;
+        const totalAreaM2 = totalAreaCm2 / 10000; // conversione cm² in m²
+
+        // Costi Unitari Materiali
+        // 1. Film: 33 cm * 100 mt = 0.33 m * 100 m = 33 m²
+        const filmSqm = 0.33 * 100;
+        const costPerSqmFilm = costFilm / filmSqm; // Costo per 1 m² di film
+        
+        // 2. Inchiostro: 500 ml
+        const costPerMlInk = costInk / 500;
+        
+        // 3. Polvere: 1000 g (1 kg)
+        const costPerGramPowder = costPowder / 1000;
+
+        // Calcoli Totali in base all'area
+        const totalCostFilm = totalAreaM2 * costPerSqmFilm;
+        
+        const totalMlInkUsed = totalAreaM2 * yieldInk;
+        const totalCostInk = totalMlInkUsed * costPerMlInk;
+        
+        const totalGramsPowderUsed = totalAreaM2 * yieldPowder;
+        const totalCostPowder = totalGramsPowderUsed * costPerGramPowder;
+
+        const grandTotal = totalCostFilm + totalCostInk + totalCostPowder;
+        const costPerCopy = copies > 0 ? (grandTotal / copies) : 0;
+
+        // Aggiorna l'interfaccia utente
+        document.getElementById('resArea').textContent = `${singleAreaCm2.toLocaleString('it-IT', {maximumFractionDigits: 2})} cm²`;
+        document.getElementById('resTotalArea').textContent = `${totalAreaM2.toLocaleString('it-IT', {maximumFractionDigits: 4})} m²`;
+        
+        // Costi parziali formattati con 3 o 4 decimali per maggiore precisione visiva sui piccoli tagli
+        document.getElementById('resCostFilm').textContent = formatCurrency(totalCostFilm, 4);
+        document.getElementById('resCostInk').textContent = formatCurrency(totalCostInk, 4);
+        document.getElementById('resCostPowder').textContent = formatCurrency(totalCostPowder, 4);
+        
+        // Costi finali arrotondati a 2 decimali classici
+        document.getElementById('resCostPerCopy').textContent = formatCurrency(costPerCopy, 2);
+        document.getElementById('resCostTotal').textContent = formatCurrency(grandTotal, 2);
+    }
+
+    // Aggiungi gli Event Listener per calcolare in tempo reale
+    inputs.forEach(input => {
+        input.addEventListener('input', calculate);
+    });
+
+    // Calcolo iniziale al caricamento
+    calculate();
+</script>
+
+</body>
+</html>
